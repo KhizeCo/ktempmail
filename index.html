@@ -99,7 +99,8 @@
 </dialog>
 
 <script>
-const API = 'https://api.mail.tm';
+let API = localStorage.getItem('ktempmail_api') || 'https://api.mail.tm';
+const APIS = ['https://api.mail.tm', 'https://api.mail.gw'];
 let account = null, token = null, timer = null;
 const $ = id => document.getElementById(id);
 $('year').textContent = new Date().getFullYear();
@@ -115,24 +116,33 @@ async function api(path, opts={}){
 
 async function createAddress(customName){
   setStatus('<span class="spin"></span>Creating your address…');
-  try{
-    const domains = await api('/domains');
-    const domain = (domains['hydra:member']||domains)[0].domain;
-    const name = (customName || ('k'+rand(9))).toLowerCase().replace(/[^a-z0-9._-]/g,'');
-    const address = name + '@' + domain;
-    const password = rand(16);
-    await api('/accounts', {method:'POST', body: JSON.stringify({address, password})});
-    const t = await api('/token', {method:'POST', body: JSON.stringify({address, password})});
-    token = t.token; account = address;
-    localStorage.setItem('ktempmail', JSON.stringify({address, password}));
-    $('email').textContent = address;
-    setStatus('<b>● Live</b> — your inbox is ready and auto-refreshing.');
-    $('messages').innerHTML = '<div class="empty">Waiting for incoming mail…<br>Messages appear here automatically.</div>';
-    loadInbox();
-    clearInterval(timer); timer = setInterval(loadInbox, 8000);
-  }catch(e){
-    setStatus('Could not create an address right now. Please tap “New Address” to try again.');
+  for(const base of APIS){
+    API = base;
+    try{
+      const domains = await api('/domains');
+      const all = domains['hydra:member'] || domains || [];
+      const usable = all.filter(d => d.isActive !== false && !d.isPrivate);
+      for(const d of (usable.length ? usable : all)){
+        try{
+          const name = (customName || ('k'+rand(9))).toLowerCase().replace(/[^a-z0-9._-]/g,'');
+          const address = name + '@' + d.domain;
+          const password = rand(16);
+          await api('/accounts', {method:'POST', body: JSON.stringify({address, password})});
+          const t = await api('/token', {method:'POST', body: JSON.stringify({address, password})});
+          token = t.token; account = address;
+          localStorage.setItem('ktempmail', JSON.stringify({address, password}));
+          localStorage.setItem('ktempmail_api', API);
+          $('email').textContent = address;
+          setStatus('<b>● Live</b> — your inbox is ready and auto-refreshing.');
+          $('messages').innerHTML = '<div class="empty">Waiting for incoming mail…<br>Messages appear here automatically.</div>';
+          loadInbox();
+          clearInterval(timer); timer = setInterval(loadInbox, 8000);
+          return;
+        }catch(e){ /* try next domain */ }
+      }
+    }catch(e){ /* try next provider */ }
   }
+  setStatus('Could not create an address right now. Please tap “New Address” to try again.');
 }
 
 async function restore(){
