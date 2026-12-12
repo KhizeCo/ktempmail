@@ -99,93 +99,82 @@
 </dialog>
 
 <script>
-let API = localStorage.getItem('ktempmail_api') || 'https://api.mail.tm';
-const APIS = ['https://api.mail.tm', 'https://api.mail.gw'];
-let account = null, token = null, timer = null;
+const API = 'https://api.guerrillamail.com/ajax.php';
+let account = null, sid = null, timer = null;
 const $ = id => document.getElementById(id);
 $('year').textContent = new Date().getFullYear();
-
-function rand(n){const c='abcdefghijklmnopqrstuvwxyz0123456789';let s='';for(let i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s;}
 function setStatus(html){$('status').innerHTML = html;}
-
-async function api(path, opts={}){
-  const r = await fetch(API+path, {headers:{'Content-Type':'application/json', ...(token?{Authorization:'Bearer '+token}:{})}, ...opts});
+async function gm(params){
+  const q = new URLSearchParams({lang:'en', ...params});
+  if(sid) q.set('sid_token', sid);
+  const r = await fetch(API + '?' + q.toString());
   if(!r.ok) throw new Error('API '+r.status);
-  return r.status===204 ? null : r.json();
+  const data = await r.json();
+  if(data.sid_token) sid = data.sid_token;
+  return data;
 }
-
+function ready(){
+  $('email').textContent = account;
+  setStatus('<b>● Live</b> — your inbox is ready and auto-refreshing. Address stays active for about 1 hour.');
+  localStorage.setItem('ktempmail_v2', JSON.stringify({address:account, sid}));
+  loadInbox();
+  clearInterval(timer); timer = setInterval(loadInbox, 8000);
+}
 async function createAddress(customName){
   setStatus('<span class="spin"></span>Creating your address…');
-  for(const base of APIS){
-    API = base;
-    try{
-      const domains = await api('/domains');
-      const all = domains['hydra:member'] || domains || [];
-      const usable = all.filter(d => d.isActive !== false && !d.isPrivate);
-      for(const d of (usable.length ? usable : all)){
-        try{
-          const name = (customName || ('k'+rand(9))).toLowerCase().replace(/[^a-z0-9._-]/g,'');
-          const address = name + '@' + d.domain;
-          const password = rand(16);
-          await api('/accounts', {method:'POST', body: JSON.stringify({address, password})});
-          const t = await api('/token', {method:'POST', body: JSON.stringify({address, password})});
-          token = t.token; account = address;
-          localStorage.setItem('ktempmail', JSON.stringify({address, password}));
-          localStorage.setItem('ktempmail_api', API);
-          $('email').textContent = address;
-          setStatus('<b>● Live</b> — your inbox is ready and auto-refreshing.');
-          $('messages').innerHTML = '<div class="empty">Waiting for incoming mail…<br>Messages appear here automatically.</div>';
-          loadInbox();
-          clearInterval(timer); timer = setInterval(loadInbox, 8000);
-          return;
-        }catch(e){ /* try next domain */ }
+  try{
+    sid = null;
+    let data = await gm({f:'get_email_address'});
+    account = data.email_addr;
+    if(customName){
+      const name = customName.toLowerCase().replace(/[^a-z0-9._-]/g,'');
+      if(name){
+        data = await gm({f:'set_email_user', email_user:name});
+        if(data.email_addr) account = data.email_addr;
       }
-    }catch(e){ /* try next provider */ }
+    }
+    if(!account) throw new Error('no address');
+    $('messages').innerHTML = '<div class="empty">Waiting for incoming mail…<br>Messages appear here automatically.</div>';
+    ready();
+  }catch(e){
+    setStatus('Could not create an address right now. Please tap “New Address” to try again.');
   }
-  setStatus('Could not create an address right now. Please tap “New Address” to try again.');
 }
-
 async function restore(){
   try{
-    const saved = JSON.parse(localStorage.getItem('ktempmail')||'null');
-    if(!saved) return createAddress();
-    const t = await api('/token', {method:'POST', body: JSON.stringify(saved)});
-    token = t.token; account = saved.address;
-    $('email').textContent = account;
-    setStatus('<b>● Live</b> — your inbox is ready and auto-refreshing.');
-    loadInbox();
-    clearInterval(timer); timer = setInterval(loadInbox, 8000);
+    const saved = JSON.parse(localStorage.getItem('ktempmail_v2')||'null');
+    if(!saved || !saved.sid) return createAddress();
+    account = saved.address; sid = saved.sid;
+    await gm({f:'check_email', seq:0});
+    ready();
   }catch(e){ createAddress(); }
 }
-
 async function loadInbox(){
-  if(!token) return;
+  if(!sid) return;
   try{
-    const data = await api('/messages');
-    const list = data['hydra:member'] || data || [];
+    const data = await gm({f:'check_email', seq:0});
+    const list = data.list || [];
     $('count').textContent = list.length ? list.length + ' message(s)' : '';
     if(!list.length) return;
     $('messages').innerHTML = list.map(m =>
-      `<div class="msg" onclick="openMsg('${m.id}')">
-         <div class="from">${esc(m.from?.address||'Unknown')}</div>
-         <div class="subject">${esc(m.subject||'(no subject)')}</div>
-         <div class="preview">${esc(m.intro||'')}</div>
+      `<div class="msg" onclick="openMsg('${m.mail_id}')">
+         <div class="from">${esc(m.mail_from||'Unknown')}</div>
+         <div class="subject">${esc(m.mail_subject||'(no subject)')}</div>
+         <div class="preview">${esc(m.mail_excerpt||'')}</div>
        </div>`).join('');
   }catch(e){ /* keep polling */ }
 }
-
 async function openMsg(id){
   try{
-    const m = await api('/messages/'+id);
-    $('vSubject').textContent = m.subject || '(no subject)';
-    $('vMeta').textContent = 'From: ' + (m.from?.address||'') + '  •  ' + new Date(m.createdAt).toLocaleString();
-    $('vBody').textContent = m.text || (m.html ? m.html.join(' ').replace(/<[^>]+>/g,' ') : '');
+    const m = await gm({f:'fetch_email', email_id:id});
+    $('vSubject').textContent = m.mail_subject || '(no subject)';
+    $('vMeta').textContent = 'From: ' + (m.mail_from||'') + (m.mail_timestamp ? '  •  ' + new Date(m.mail_timestamp*1000).toLocaleString() : '');
+    const body = m.mail_text_body || m.mail_body || m.mail_text || '';
+    $('vBody').textContent = body.replace(/<[^>]+>/g,' ').trim();
     $('viewer').showModal();
   }catch(e){ alert('Could not open this message.'); }
 }
-
 function esc(s){return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-
 $('copyBtn').onclick = async () => {
   if(!account) return;
   await navigator.clipboard.writeText(account).catch(()=>{});
@@ -193,12 +182,11 @@ $('copyBtn').onclick = async () => {
   setTimeout(()=>$('copyBtn').textContent='Copy', 1600);
 };
 $('newBtn').onclick = () => createAddress();
-$('refreshBtn').onclick = () => { setStatus('<span class="spin"></span>Refreshing inbox…'); loadInbox().then(()=>setStatus('<b>● Live</b> — your inbox is ready and auto-refreshing.')); };
+$('refreshBtn').onclick = () => { setStatus('<span class="spin"></span>Refreshing inbox…'); loadInbox().then(()=>setStatus('<b>● Live</b> — your inbox is ready and auto-refreshing. Address stays active for about 1 hour.')); };
 $('customBtn').onclick = () => {
   const name = prompt('Choose a name for your address (letters and numbers):');
   if(name) createAddress(name);
 };
-
 restore();
 </script>
 </body>
