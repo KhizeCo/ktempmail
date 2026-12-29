@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "destination": "https://ktempmail.web.app/$1",
+      "permanent": true
+    }
+  ]
+}
