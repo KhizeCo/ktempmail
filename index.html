@@ -3,8 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KTempMail — Free Temporary Email</title>
-<meta name="description" content="KTempMail gives you a free disposable temporary email address in one click. Receive mail instantly, no signup, keep your real inbox private.">
+<title>KTempMail — Free Temporary Email Address in One Click</title>
+<meta name="description" content="KTempMail is a free temporary email service. Get a disposable temp mail address in one click, receive verification codes and emails instantly — no signup, no password. Keep your real inbox private and spam-free.">
+<meta name="keywords" content="ktempmail, temp mail, temporary email, disposable email, free temp email, throwaway email, temporary inbox">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://ktempmail.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KTempMail">
+<meta property="og:title" content="KTempMail — Free Temporary Email Address in One Click">
+<meta property="og:description" content="Get a free disposable temporary email address instantly. Receive mail and verification codes with no signup and keep your real inbox private.">
+<meta property="og:url" content="https://ktempmail.vercel.app/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="KTempMail — Free Temporary Email">
+<meta name="twitter:description" content="Free disposable temporary email in one click. No signup, receive mail instantly, keep your real inbox private.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"KTempMail","url":"https://ktempmail.vercel.app/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","description":"Free temporary email service: get a disposable temp mail address in one click and receive emails instantly, no signup.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What is KTempMail?","acceptedAnswer":{"@type":"Answer","text":"KTempMail is a free temporary email service. It gives you a disposable email address in one click so you can receive emails and verification codes without giving away your real inbox."}},
+{"@type":"Question","name":"How long does a KTempMail address last?","acceptedAnswer":{"@type":"Answer","text":"Each temporary address and its messages stay active for about 1 hour, then expire automatically."}},
+{"@type":"Question","name":"Can I send email from KTempMail?","acceptedAnswer":{"@type":"Answer","text":"No. KTempMail is receive-only: you can receive and read mail, but you cannot send or reply from a temporary address."}},
+{"@type":"Question","name":"Is KTempMail free? Do I need to sign up?","acceptedAnswer":{"@type":"Answer","text":"Yes, KTempMail is completely free and needs no signup, account or password. Open the page and your address is ready."}},
+{"@type":"Question","name":"Can I choose my own temporary email name?","acceptedAnswer":{"@type":"Answer","text":"Yes, tap Custom Name and pick a name. Note that a chosen name is not reserved or password-protected: anyone who sets the same name can read that inbox, so never use it for anything sensitive."}}
+]}
+</script>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   :root{--bg:#0b1020;--card:#141a30;--card2:#1a2140;--text:#eef1ff;--muted:#9aa3c7;--accent:#6c5cff;--accent2:#00d4ff;--border:#262f52;--ok:#2ee6a8}
@@ -44,6 +67,18 @@
   .feat{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px}
   .feat h3{margin-bottom:8px;font-size:17px}
   .feat p{color:var(--muted);font-size:14.5px;line-height:1.6}
+  .section{margin-top:44px;text-align:left}
+  .section h2{font-size:26px;margin-bottom:16px;text-align:center}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .step{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px}
+  .step .num{display:inline-flex;width:34px;height:34px;border-radius:50%;background:linear-gradient(90deg,var(--accent),#8a5cff);color:#fff;font-weight:800;align-items:center;justify-content:center;margin-bottom:12px}
+  .step h3{margin-bottom:8px;font-size:17px}
+  .step p{color:var(--muted);font-size:14.5px;line-height:1.6}
+  .faq-item{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 22px;margin-bottom:12px}
+  .faq-item h3{font-size:16px;margin-bottom:6px}
+  .faq-item p{color:var(--muted);font-size:14.5px;line-height:1.65}
+  .note{margin-top:26px;background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:18px 22px;color:var(--muted);font-size:14.5px;line-height:1.65;text-align:left}
+  .note b{color:var(--text)}
   footer{color:var(--muted);text-align:center;padding:26px;font-size:14px}
   dialog{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:16px;max-width:640px;width:92vw;padding:26px}
   dialog::backdrop{background:rgba(0,0,0,.6)}
@@ -55,7 +90,7 @@
 <body>
 <header>
   <div class="logo">K<span>TempMail</span></div>
-  <nav><a href="#inbox">Inbox</a><a href="#features">Features</a></nav>
+  <nav><a href="#inbox">Inbox</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
 </header>
 <main>
   <h1>Free Temporary Email<br><span>in One Click</span></h1>
@@ -87,6 +122,26 @@
     <div class="feat"><h3>⚡ Instant &amp; Free</h3><p>Your disposable address is ready the moment the page loads. No signup, no password to remember, completely free.</p></div>
     <div class="feat"><h3>🛡️ Stay Private</h3><p>Never give your real email to random websites again. Avoid spam, tracking and data leaks with a throwaway inbox.</p></div>
     <div class="feat"><h3>📥 Real Inbox</h3><p>Receive verification codes and emails in real time. The inbox refreshes automatically every few seconds.</p></div>
+  </section>
+
+  <section class="section" id="how">
+    <h2>How KTempMail Works</h2>
+    <div class="steps">
+      <div class="step"><span class="num">1</span><h3>Get your address</h3><p>Open KTempMail and a free temporary email address is created for you instantly — or tap <b>Custom Name</b> to pick your own name. No signup, no password.</p></div>
+      <div class="step"><span class="num">2</span><h3>Use it anywhere</h3><p>Copy the address and paste it into any signup form, download page or verification step instead of your real email.</p></div>
+      <div class="step"><span class="num">3</span><h3>Read your mail</h3><p>Incoming emails and verification codes appear in the inbox above within seconds. It refreshes automatically — just tap a message to read it.</p></div>
+    </div>
+    <div class="note"><b>Please note:</b> each KTempMail address and its messages expire after about <b>1 hour</b>, and the service is <b>receive-only</b> — you can receive and read mail, but you cannot send or reply from a temporary address. A custom name is <b>not reserved or password-protected</b>: anyone who sets the same name can read that inbox, so never use KTempMail for banking, password recovery, or anything sensitive.</div>
+  </section>
+
+  <section class="section" id="faq">
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item"><h3>What is KTempMail?</h3><p>KTempMail is a free temporary email (temp mail) service. It gives you a disposable email address in one click so you can receive emails and verification codes without giving away your real inbox — and without the spam that follows.</p></div>
+    <div class="faq-item"><h3>How long does a KTempMail address last?</h3><p>Each temporary address and its messages stay active for about 1 hour, then expire automatically. Need more time? Tap <b>New Address</b> to get a fresh one.</p></div>
+    <div class="faq-item"><h3>Can I send email from KTempMail?</h3><p>No. KTempMail is receive-only: you can receive and read mail, but sending and replying are not supported.</p></div>
+    <div class="faq-item"><h3>Is KTempMail free? Do I need to sign up?</h3><p>Yes, it is completely free, and there is no signup, account or password. Open the page and your disposable address is ready to copy.</p></div>
+    <div class="faq-item"><h3>Can I choose my own temporary email name?</h3><p>Yes — tap <b>Custom Name</b> and pick a name you like. Just remember the name is not locked to you: anyone else who sets the same name can read that inbox, so keep it for throwaway signups only.</p></div>
+    <div class="faq-item"><h3>Why use a temporary email instead of my real one?</h3><p>Every time you hand out your real address, it can be sold, leaked or spammed forever. A disposable KTempMail address takes the hit instead, and disappears on its own after about an hour.</p></div>
   </section>
 </main>
 <footer>© <span id="year"></span> KTempMail — Free disposable temporary email service.</footer>
